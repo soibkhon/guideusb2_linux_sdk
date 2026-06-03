@@ -1,0 +1,15 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# Allow Plug417Serial's FindPlug417Serial.cmake to be picked up from the
+# same directory this config lives in.
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
+
+find_dependency(PkgConfig)
+find_dependency(Threads)
+find_dependency(Plug417Serial)
+
+include("${CMAKE_CURRENT_LIST_DIR}/guideusb2Targets.cmake")
+
+check_required_components(guideusb2)

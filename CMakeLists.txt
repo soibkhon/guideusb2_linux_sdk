@@ -79,6 +79,10 @@ if(GUIDEUSB2_BUILD_GUI)
 endif()
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+set(GUIDEUSB2_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/guideusb2)
+
 install(TARGETS guideusb2
         EXPORT  guideusb2Targets
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -86,6 +90,54 @@ install(TARGETS guideusb2
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY include/guideusb2
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+# Export targets so downstream projects can `find_package(guideusb2)`.
+install(EXPORT guideusb2Targets
+        FILE        guideusb2Targets.cmake
+        NAMESPACE   guideusb2::
+        DESTINATION ${GUIDEUSB2_CMAKE_INSTALL_DIR})
+
+# Ship FindPlug417Serial.cmake alongside the package config so downstream
+# `find_package(guideusb2)` calls can transitively resolve the dependency.
+install(FILES cmake/FindPlug417Serial.cmake
+        DESTINATION ${GUIDEUSB2_CMAKE_INSTALL_DIR})
+
+configure_package_config_file(
+    cmake/guideusb2Config.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/guideusb2Config.cmake
+    INSTALL_DESTINATION ${GUIDEUSB2_CMAKE_INSTALL_DIR}
+)
+
+write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/guideusb2ConfigVersion.cmake
+    VERSION       ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/guideusb2Config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/guideusb2ConfigVersion.cmake
+    DESTINATION ${GUIDEUSB2_CMAKE_INSTALL_DIR})
+
+# Install the udev rule so the camera is usable without sudo and the
+# kernel uvcvideo driver gets out of the way. udev reload happens
+# automatically via the install-time message below.
+install(FILES packaging/99-guide-usb2.rules
+        DESTINATION /etc/udev/rules.d
+        COMPONENT   udev)
+
+install(CODE "
+    if(NOT \"\$ENV{DESTDIR}\" STREQUAL \"\")
+        message(STATUS \"DESTDIR set; skipping udevadm reload (run on the target instead)\")
+    else()
+        message(STATUS \"Reloading udev rules...\")
+        execute_process(COMMAND udevadm control --reload RESULT_VARIABLE _r1)
+        execute_process(COMMAND udevadm trigger          RESULT_VARIABLE _r2)
+        if(NOT _r1 EQUAL 0 OR NOT _r2 EQUAL 0)
+            message(WARNING \"udevadm reload/trigger failed (non-root install?). Run manually: sudo udevadm control --reload && sudo udevadm trigger\")
+        endif()
+    endif()
+")
 
 message(STATUS "guideusb2 ${PROJECT_VERSION}")
 message(STATUS "  libusb-1.0:      ${LIBUSB_VERSION}")
