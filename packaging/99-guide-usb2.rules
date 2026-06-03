@@ -1,0 +1,18 @@
+# Guide PLUG417 thermal camera (Cypress FX2-class) — give the plugdev
+# group raw USB access AND prevent the kernel uvcvideo driver from
+# grabbing it (it can't drive the Y16-in-YUYV stream correctly).
+#
+# Install:
+#   sudo cp packaging/99-guide-usb2.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload && sudo udevadm trigger
+
+SUBSYSTEM=="usb", ATTRS{idVendor}=="04b4", ATTRS{idProduct}=="f9f9", \
+    MODE="0660", GROUP="plugdev", TAG+="uaccess"
+
+# Bind the device interfaces to nothing — by default uvcvideo claims
+# interface 1 and v4l2 tries to enumerate it as a webcam. Auto-unbinding
+# here lets libusb_open take it cleanly without a detach_kernel_driver
+# race. The CDC-ACM serial interface (ttyACMx) is left alone.
+SUBSYSTEM=="usb", ATTR{idVendor}=="04b4", ATTR{idProduct}=="f9f9", \
+    DRIVERS=="uvcvideo", ACTION=="add", \
+    RUN+="/bin/sh -c 'echo -n $kernel > /sys$DEVPATH/driver/unbind'"

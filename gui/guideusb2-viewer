@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Launcher for the guideusb2 viewer GUI. Resolves PYTHONPATH so the
+# bindings shipped inside the build tree are importable without `pip install`.
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# When this script lives at <repo>/gui/, the binding module is at
+# <repo>/build/python. When installed under CMake the launcher is at
+# <prefix>/bin and the module under <prefix>/lib/python3/dist-packages
+# (or wherever GNUInstallDirs put it). Try both.
+candidates=(
+    "$SCRIPT_DIR/../python"              # build tree: build/gui/ → build/python/
+    "$SCRIPT_DIR/../build/python"        # source tree: gui/ → build/python/
+    "$SCRIPT_DIR/../lib/python3/dist-packages"  # installed
+)
+for c in "${candidates[@]}"; do
+    if [ -d "$c/guideusb2" ]; then
+        export PYTHONPATH="$c${PYTHONPATH:+:$PYTHONPATH}"
+        break
+    fi
+done
+
+if [ -z "${PYTHONPATH:-}" ]; then
+    echo "guideusb2-viewer: could not find the guideusb2 Python module." >&2
+    echo "Build the SDK with: cmake -B build -DGUIDEUSB2_BUILD_PYTHON=ON && cmake --build build" >&2
+    exit 1
+fi
+
+exec python3 "$SCRIPT_DIR/viewer.py" "$@"

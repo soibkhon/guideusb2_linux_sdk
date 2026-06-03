@@ -1,0 +1,75 @@
+# Build output
+build/
+build-*/
+out/
+dist/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+CTestTestfile.cmake
+install_manifest.txt
+Makefile
+_deps/
+compile_commands.json
+
+# Compiled objects / libraries / binaries
+*.o
+*.obj
+*.so
+*.so.*
+*.dylib
+*.dll
+*.a
+*.lib
+*.exe
+*.elf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+.eggs/
+.pytest_cache/
+.tox/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+*.whl
+
+# ROS 2
+install/
+log/
+.colcon/
+ament_cmake_*
+
+# Editors / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cache/
+.clangd/
+.ccls-cache/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs / dumps
+*.log
+*.pcap
+*.pcapng
+core
+core.*
+
+# Local secrets / env
+.env
+.env.*
+!.env.example

@@ -1,0 +1,13 @@
+/thermal:
+  ros__parameters:
+    serial_port: /dev/ttyACM1
+    resolution:
+      width: 384
+      height: 288
+    palette: 2          # 0=white-hot, 2=iron-red, 9=black-hot
+    publish_color: true
+    refit_period_s: 2.0
+    thermography:
+      emissivity: 95
+      range_high: false
+      distance: 1
